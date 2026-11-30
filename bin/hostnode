@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# hostnode/bin/hostnode - Utilitário de diagnóstico e status do nó físico Proxmox VE
+set -euo pipefail
+
+usage() {
+    echo "Uso: hostnode {status|iommu-groups|gpus|setup|update}"
+    echo "  status       - Exibe status de IOMMU, módulos VFIO e drivers carregados"
+    echo "  iommu-groups - Lista os grupos IOMMU e dispositivos isolados"
+    echo "  gpus         - Lista todas as placas de vídeo detectadas e o driver em uso"
+    echo "  setup|update - Atualiza o repositório e reexecuta o provisionamento do hostnode"
+    exit 1
+}
+
+case "${1:-}" in
+    status)
+        echo "=========================================================="
+        echo "  Status do Nó Proxmox VE - Hostnode Diagnostic           "
+        echo "=========================================================="
+        echo "==> Logs de IOMMU / DMAR no Kernel:"
+        dmesg 2>/dev/null | grep -E -i "DMAR|IOMMU|AMD-Vi" | head -n 10 || echo "  [Nenhum log IOMMU detectado]."
+        echo ""
+        echo "==> Módulos VFIO carregados:"
+        lsmod 2>/dev/null | grep -E "^vfio" || echo "  [Módulos VFIO não carregados]."
+        echo ""
+        echo "==> Linha de comando ativa do Kernel:"
+        cat /proc/cmdline 2>/dev/null || true
+        ;;
+    iommu-groups)
+        echo "==> Grupos IOMMU e Dispositivos Atribuídos:"
+        if [[ ! -d /sys/kernel/iommu_groups ]]; then
+            echo "  [ERRO] Diretório /sys/kernel/iommu_groups não existe. IOMMU está desabilitado na BIOS ou no GRUB."
+            exit 1
+        fi
+        for d in /sys/kernel/iommu_groups/*/devices/*; do
+            [[ -e "$d" ]] || continue
+            n=${d#*/iommu_groups/*}; n=${n%%/*}
+            printf 'Grupo %-3s: ' "$n"
+            lspci -nns "${d##*/}"
+        done
+        ;;
+    gpus)
+        echo "==> Placas de Vídeo (VGA / 3D) e Drivers Atuais:"
+        lspci -k | grep -A 2 -E "(VGA compatible controller|3D controller)" || echo "  [Nenhuma GPU detectada]."
+        ;;
+    setup|update)
+        SCRIPT_DIR="/root/hostnode"
+        if [[ -d "${SCRIPT_DIR}/.git" ]]; then
+            echo "==> Atualizando repositório hostnode existente via git pull..."
+            git -C "${SCRIPT_DIR}" fetch --all
+            git -C "${SCRIPT_DIR}" reset --hard origin/main
+        fi
+        if [[ -f "${SCRIPT_DIR}/install.sh" ]]; then
+            bash "${SCRIPT_DIR}/install.sh"
+        else
+            echo "[ERRO] Não foi possível encontrar ${SCRIPT_DIR}/install.sh"
+            exit 1
+        fi
+        ;;
+    *)
+        usage
+        ;;
+esac
