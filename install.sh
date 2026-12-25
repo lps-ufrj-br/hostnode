@@ -35,8 +35,8 @@ bash "${SCRIPT_DIR}/scripts/04_configure_blacklist.sh"
 echo "==> [5/5] Aplicando otimizações de sysctl do host..."
 bash "${SCRIPT_DIR}/scripts/05_optimize_sysctl.sh"
 
-echo "==> Instalando utilitário CLI /usr/local/sbin/hostnode..."
-install -m 0755 "${SCRIPT_DIR}/bin/hostnode" /usr/local/sbin/hostnode
+echo "==> [6/6] Instalando utilitários CLI via scripts/06_setup_tools.sh..."
+bash "${SCRIPT_DIR}/scripts/06_setup_tools.sh"
 
 echo "=========================================================="
 echo "  Instalação do Hostnode concluída com sucesso!           "
