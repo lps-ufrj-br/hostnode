@@ -5,7 +5,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 echo "==> Verificando sintaxe dos scripts Shell com bash -n..."
-for sh_file in "${SCRIPT_DIR}"/install.sh "${SCRIPT_DIR}"/bin/hostnode "${SCRIPT_DIR}"/scripts/*.sh; do
+for sh_file in "${SCRIPT_DIR}"/bin/hostnode "${SCRIPT_DIR}"/scripts/*.sh; do
     echo "  Checando ${sh_file}..."
     bash -n "${sh_file}"
 done

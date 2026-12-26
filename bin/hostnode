@@ -49,10 +49,10 @@ case "${1:-}" in
             git -C "${SCRIPT_DIR}" fetch --all
             git -C "${SCRIPT_DIR}" reset --hard origin/main
         fi
-        if [[ -f "${SCRIPT_DIR}/install.sh" ]]; then
-            bash "${SCRIPT_DIR}/install.sh"
+        if [[ -f "${SCRIPT_DIR}/scripts/install.sh" ]]; then
+            bash "${SCRIPT_DIR}/scripts/install.sh"
         else
-            echo "[ERRO] Não foi possível encontrar ${SCRIPT_DIR}/install.sh"
+            echo "[ERRO] Não foi possível encontrar ${SCRIPT_DIR}/scripts/install.sh"
             exit 1
         fi
         ;;
