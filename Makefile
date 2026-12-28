@@ -13,7 +13,7 @@ C_PURPLE := \033[35m
 C_CYAN   := \033[36m
 C_YELLOW := \033[33m
 
-.PHONY: all help check-root install tools setup-tools resolv status test
+.PHONY: all help check-root install update tools setup-tools resolv status test
 
 all: help
 
@@ -23,6 +23,7 @@ help: ## Display Makefile targets and hostnode CLI reference
 	@echo "=============================================================================="
 	@echo "🚀 Setup & Provisioning (Makefile):"
 	@printf "  $(C_CYAN)%-16s$(C_RESET) %s\n" "make install" "Run full Proxmox hostnode setup (scripts/install.sh: 01-06)"
+	@printf "  $(C_CYAN)%-16s$(C_RESET) %s\n" "make update" "Safe non-disruptive update (sysctl tuning & hostnode CLI only)"
 	@printf "  $(C_CYAN)%-16s$(C_RESET) %s\n" "make tools" "Install/update /usr/local/sbin/hostnode (alias: setup-tools)"
 	@printf "  $(C_BLUE)%-16s$(C_RESET) %s\n" "make resolv" "Write and lock persistent static /etc/resolv.conf (chattr +i)"
 	@printf "  $(C_BLUE)%-16s$(C_RESET) %s\n" "make status" "Run hostnode IOMMU/VFIO status diagnostics"
@@ -44,6 +45,9 @@ check-root:
 
 install: check-root ## Run full Proxmox VE hostnode provisioning (01-06)
 	@bash scripts/install.sh $(PREFIX)
+
+update: check-root ## Safe non-disruptive production update (sysctl & hostnode CLI)
+	@bash scripts/update_services.sh
 
 tools setup-tools: check-root ## Install/update /usr/local/sbin/hostnode
 	@bash scripts/06_setup_tools.sh
